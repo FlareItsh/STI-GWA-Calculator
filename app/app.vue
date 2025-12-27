@@ -62,6 +62,7 @@
 				<UiGradesTable v-if="isTableVisible" />
 			</Transition>
 		</AppContainer>
+		<AppFooter />
 	</div>
 </template>
 
