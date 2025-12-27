@@ -60,6 +60,8 @@
 	const averageGrade = ref<number | null>(null)
 	const gwa = ref<number | null>(null)
 	const remark = ref<string>('')
+	const showValidationModal = ref(false)
+	const validationMessages = ref<string[]>([])
 
 	function newRow(): Row {
 		return {
@@ -125,6 +127,28 @@
 	}
 
 	function calculateAll() {
+		// validate rows: ensure each row has all grades entered
+		const msgs: string[] = []
+		rows.value.forEach((r, idx) => {
+			const missing: string[] = []
+			if (r.prelims === null || r.prelims === '') missing.push('Prelims')
+			if (r.midterms === null || r.midterms === '') missing.push('Midterms')
+			if (r.preFinals === null || r.preFinals === '') missing.push('Pre-Finals')
+			if (r.finals === null || r.finals === '') missing.push('Finals')
+			if (missing.length > 0) {
+				const subj = r.subject ? ` (${r.subject})` : ''
+				msgs.push(`Row ${idx + 1}${subj}: missing ${missing.join(', ')}.`)
+			}
+		})
+		if (msgs.length > 0) {
+			validationMessages.value = [
+				'Please ensure all rows have complete grade information. The following rows are missing required grades:',
+				...msgs,
+			]
+			showValidationModal.value = true
+			return
+		}
+
 		// ensure per-row values are up-to-date
 		let sum = 0
 		rows.value.forEach((r, idx) => {
@@ -150,95 +174,226 @@
 
 <template>
 	<form class="mt-6 text-sm">
-		<table class="w-full border-collapse">
-			<thead>
-				<tr>
-					<th class="border-b border-gray-300 p-2 text-left">Subject</th>
-					<th class="border-b border-gray-300 p-2 text-left">Prelims</th>
-					<th class="border-b border-gray-300 p-2 text-left">Midterms</th>
-					<th class="border-b border-gray-300 p-2 text-left">Pre-Finals</th>
-					<th class="border-b border-gray-300 p-2 text-left">Finals</th>
-					<th class="border-b border-gray-300 p-2 text-left">Avg</th>
-					<th class="border-b border-gray-300 p-2 text-left">GWA</th>
-					<th class="border-b border-gray-300 p-2 text-left">Actions</th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr
-					v-for="(row, idx) in rows"
-					:key="row.id"
-				>
-					<td class="p-2">
-						<input
-							v-model="row.subject"
-							type="text"
-							placeholder="Subject (optional)"
-							class="border-border w-full rounded-sm border p-2 shadow-sm"
-						/>
-					</td>
-					<td class="p-2">
-						<input
-							@input="updateRowAverage(idx)"
-							v-model="row.prelims"
-							type="number"
-							min="0"
-							max="100"
-							placeholder="0-100"
-							class="border-border w-full rounded-sm border p-2 shadow-sm"
-						/>
-					</td>
-					<td class="p-2">
-						<input
-							@input="updateRowAverage(idx)"
-							v-model="row.midterms"
-							type="number"
-							min="0"
-							max="100"
-							placeholder="0-100"
-							class="border-border w-full rounded-sm border p-2 shadow-sm"
-						/>
-					</td>
-					<td class="p-2">
-						<input
-							@input="updateRowAverage(idx)"
-							v-model="row.preFinals"
-							type="number"
-							min="0"
-							max="100"
-							placeholder="0-100"
-							class="border-border w-full rounded-sm border p-2 shadow-sm"
-						/>
-					</td>
-					<td class="p-2">
-						<input
-							@input="updateRowAverage(idx)"
-							v-model="row.finals"
-							type="number"
-							min="0"
-							max="100"
-							placeholder="0-100"
-							class="border-border w-full rounded-sm border p-2 shadow-sm"
-						/>
-					</td>
-					<td class="p-2 text-center">
-						{{ row.average !== null ? row.average.toFixed(2) : 'N/A' }}
-					</td>
-					<td class="p-2 text-center">{{ row.gwa !== null ? row.gwa.toFixed(2) : 'N/A' }}</td>
-					<td class="p-2 text-center">
-						<button
-							@click.prevent="deleteRow(idx)"
-							class="inline-flex items-center justify-center rounded-sm bg-red-100 p-2"
-						>
-							<Icon
-								name="heroicons:trash"
-								class="h-4 w-4 text-red-600 hover:text-red-800"
+		<!-- Mobile: stacked cards -->
+		<div class="flex flex-col gap-4 md:hidden">
+			<div
+				v-for="(row, idx) in rows"
+				:key="row.id"
+				class="border-border bg-background rounded-lg border p-4 shadow-sm"
+			>
+				<input
+					v-model="row.subject"
+					type="text"
+					placeholder="Subject name (optional)"
+					class="border-border bg-background text-foreground placeholder-foreground-subtle mb-3 w-full rounded-md border px-3 py-2 text-sm"
+				/>
+				<div class="grid grid-cols-2 gap-3">
+					<input
+						@input="updateRowAverage(idx)"
+						v-model="row.prelims"
+						type="number"
+						min="0"
+						max="100"
+						placeholder="0-100"
+						class="border-border bg-background text-foreground placeholder-foreground-subtle w-full rounded-md border px-3 py-2 text-sm"
+					/>
+					<input
+						@input="updateRowAverage(idx)"
+						v-model="row.midterms"
+						type="number"
+						min="0"
+						max="100"
+						placeholder="0-100"
+						class="border-border bg-background text-foreground placeholder-foreground-subtle w-full rounded-md border px-3 py-2 text-sm"
+					/>
+					<input
+						@input="updateRowAverage(idx)"
+						v-model="row.preFinals"
+						type="number"
+						min="0"
+						max="100"
+						placeholder="0-100"
+						class="border-border bg-background text-foreground placeholder-foreground-subtle w-full rounded-md border px-3 py-2 text-sm"
+					/>
+					<input
+						@input="updateRowAverage(idx)"
+						v-model="row.finals"
+						type="number"
+						min="0"
+						max="100"
+						placeholder="0-100"
+						class="border-border bg-background text-foreground placeholder-foreground-subtle w-full rounded-md border px-3 py-2 text-sm"
+					/>
+				</div>
+				<div class="mt-3 flex flex-col gap-2">
+					<div class="text-foreground-muted flex items-center justify-between text-sm">
+						<span>Average</span>
+						<span>{{ row.average !== null ? row.average.toFixed(2) : 'N/A' }}</span>
+					</div>
+					<div class="text-foreground-muted flex items-center justify-between text-sm">
+						<span>GWA</span>
+						<span>{{ row.gwa !== null ? row.gwa.toFixed(2) : 'N/A' }}</span>
+					</div>
+					<button
+						@click.prevent="deleteRow(idx)"
+						class="bg-danger hover:bg-danger/90 mt-3 w-full rounded-md px-4 py-2 text-white transition-colors"
+					>
+						Delete
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Desktop: table -->
+		<div class="hidden md:block">
+			<table class="w-full border-collapse">
+				<thead>
+					<tr>
+						<th class="border-b border-gray-300 p-2 text-left">Subject</th>
+						<th class="border-b border-gray-300 p-2 text-left">Prelims</th>
+						<th class="border-b border-gray-300 p-2 text-left">Midterms</th>
+						<th class="border-b border-gray-300 p-2 text-left">Pre-Finals</th>
+						<th class="border-b border-gray-300 p-2 text-left">Finals</th>
+						<th class="border-b border-gray-300 p-2 text-left">Avg</th>
+						<th class="border-b border-gray-300 p-2 text-left">GWA</th>
+						<th class="border-b border-gray-300 p-2 text-left">Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr
+						v-for="(row, idx) in rows"
+						:key="row.id"
+					>
+						<td class="p-2">
+							<input
+								v-model="row.subject"
+								type="text"
+								placeholder="Subject (optional)"
+								class="border-border bg-background text-foreground placeholder-foreground-subtle w-full rounded-sm border p-2 shadow-sm"
 							/>
-						</button>
-					</td>
-				</tr>
-			</tbody>
-		</table>
+						</td>
+						<td class="p-2">
+							<input
+								@input="updateRowAverage(idx)"
+								v-model="row.prelims"
+								type="number"
+								min="0"
+								max="100"
+								placeholder="0-100"
+								class="border-border bg-background text-foreground placeholder-foreground-subtle w-full rounded-sm border p-2 shadow-sm"
+							/>
+						</td>
+						<td class="p-2">
+							<input
+								@input="updateRowAverage(idx)"
+								v-model="row.midterms"
+								type="number"
+								min="0"
+								max="100"
+								placeholder="0-100"
+								class="border-border bg-background text-foreground placeholder-foreground-subtle w-full rounded-sm border p-2 shadow-sm"
+							/>
+						</td>
+						<td class="p-2">
+							<input
+								@input="updateRowAverage(idx)"
+								v-model="row.preFinals"
+								type="number"
+								min="0"
+								max="100"
+								placeholder="0-100"
+								class="border-border bg-background text-foreground placeholder-foreground-subtle w-full rounded-sm border p-2 shadow-sm"
+							/>
+						</td>
+						<td class="p-2">
+							<input
+								@input="updateRowAverage(idx)"
+								v-model="row.finals"
+								type="number"
+								min="0"
+								max="100"
+								placeholder="0-100"
+								class="border-border bg-background text-foreground placeholder-foreground-subtle w-full rounded-sm border p-2 shadow-sm"
+							/>
+						</td>
+						<td class="p-2 text-center">
+							{{ row.average !== null ? row.average.toFixed(2) : 'N/A' }}
+						</td>
+						<td class="p-2 text-center">{{ row.gwa !== null ? row.gwa.toFixed(2) : 'N/A' }}</td>
+						<td class="p-2 text-center">
+							<button
+								@click.prevent="deleteRow(idx)"
+								class="inline-flex items-center justify-center rounded-sm bg-red-100 p-2"
+							>
+								<Icon
+									name="heroicons:trash"
+									class="h-4 w-4 text-red-600 hover:text-red-800"
+								/>
+							</button>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
 	</form>
+
+	<!-- Beautiful Validation Modal (Multi-Subject) -->
+	<div
+		v-if="showValidationModal"
+		class="fixed inset-0 z-50 flex items-center justify-center p-4"
+		aria-labelledby="modal-title"
+		role="dialog"
+		aria-modal="true"
+	>
+		<!-- Backdrop -->
+		<div
+			class="absolute inset-0 bg-black/50 backdrop-blur-sm"
+			@click="showValidationModal = false"
+		></div>
+
+		<!-- Modal Panel -->
+		<div
+			class="bg-modal border-modal-accent relative w-full max-w-lg overflow-hidden rounded-2xl border-2 shadow-2xl transition-all"
+		>
+			<!-- Accent top border -->
+			<div class="bg-warning h-1"></div>
+
+			<div class="p-6">
+				<div class="flex items-start gap-4">
+					<div class="bg-warning/20 flex h-12 w-12 items-center justify-center rounded-full">
+						<Icon
+							name="heroicons:exclamation-triangle"
+							class="text-warning h-7 w-7"
+						/>
+					</div>
+
+					<div class="flex-1">
+						<h3 class="text-modal-foreground mb-3 text-2xl font-bold">Incomplete Grades</h3>
+						<p class="text-modal-foreground/80 mb-3 text-base leading-relaxed">
+							{{ validationMessages[0] }}
+						</p>
+						<ul class="text-modal-foreground/80 space-y-1 text-base leading-relaxed">
+							<li
+								v-for="msg in validationMessages.slice(1)"
+								:key="msg"
+							>
+								{{ msg }}
+							</li>
+						</ul>
+					</div>
+				</div>
+
+				<div class="mt-8 flex justify-end gap-3">
+					<button
+						@click="showValidationModal = false"
+						class="bg-primary hover:bg-primary/90 rounded-xl px-6 py-3 font-semibold text-black/90 transition-all hover:scale-105 active:scale-100"
+					>
+						Got it
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
 
 	<div class="mt-6 flex items-center justify-end">
 		<button

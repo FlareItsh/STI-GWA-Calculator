@@ -26,12 +26,12 @@
 				</div>
 			</div>
 
-			<div class="flex items-center gap-4">
+			<div class="flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row">
 				<a
 					href="https://github.com/FlareItsh"
 					target="_blank"
 					rel="noopener noreferrer"
-					class="hover:bg-secondary/20 flex items-center gap-2 rounded-sm px-3 py-1"
+					class="flex w-full items-center justify-center gap-2 rounded-sm px-3 py-2 hover:bg-gray-100 sm:w-auto sm:px-3 sm:py-1"
 				>
 					<Icon
 						name="lucide:github"
@@ -44,7 +44,7 @@
 					href="https://rayver-dasalla.vercel.app/"
 					target="_blank"
 					rel="noopener noreferrer"
-					class="hover:bg-secondary/20 flex items-center gap-2 rounded-sm px-3 py-1"
+					class="flex w-full items-center justify-center gap-2 rounded-sm px-3 py-2 hover:bg-gray-100 sm:w-auto sm:px-3 sm:py-1"
 				>
 					<Icon
 						name="lucide:external-link"

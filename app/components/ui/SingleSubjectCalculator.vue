@@ -9,6 +9,8 @@
 	}
 
 	const showResults = ref<boolean>(false)
+	const showValidationModalSingle = ref(false)
+	const validationMessagesSingle = ref<string[]>([])
 
 	const prelims = ref<number | string | null>(null)
 	const midterms = ref<number | string | null>(null)
@@ -65,7 +67,20 @@
 	})
 
 	function calculateAverage() {
-		// Calculation logic will go here
+		// Validate required inputs
+		const missing: string[] = []
+		if (prelims.value === null || prelims.value === '') missing.push('Prelims')
+		if (midterms.value === null || midterms.value === '') missing.push('Midterms')
+		if (preFinals.value === null || preFinals.value === '') missing.push('Pre-Finals')
+		if (finals.value === null || finals.value === '') missing.push('Finals')
+		if (missing.length > 0) {
+			validationMessagesSingle.value = [
+				`Please fill in all required fields before calculating: ${missing.join(', ')}.`,
+			]
+			showValidationModalSingle.value = true
+			return
+		}
+		// Calculation logic
 		const p = Number(prelims.value) || 0
 		const m = Number(midterms.value) || 0
 		const pf = Number(preFinals.value) || 0
@@ -76,16 +91,13 @@
 		const weightedFinals = f * termPercentages.finals
 		averageGrade.value = weightedPrelims + weightedMidterms + weightedPreFinals + weightedFinals
 
-		// Add logic for GWA and remark based on averageGrade
 		gwa.value = defineGWA(averageGrade.value || 0)
 		remark.value = defineRemark(averageGrade.value || 0)
 
-		// show the results section
 		showResults.value = true
 	}
 
 	function defineGWA(average: number): number {
-		// Placeholder logic for GWA calculation
 		if (average >= 97.5) return 1.0
 		if (average >= 94.5) return 1.25
 		if (average >= 91.5) return 1.5
@@ -95,11 +107,10 @@
 		if (average >= 70.5) return 2.5
 		if (average >= 65.0) return 2.75
 		if (average >= 59.5) return 3.0
-		return 5.0 // Failing grade
+		return 5.0
 	}
 
 	function defineRemark(average: number): string {
-		// Placeholder logic for remark based on average
 		if (average >= 97.5 && average <= 100) return 'Excellent'
 		if (average >= 94.5 && average <= 97.49) return 'Very Good'
 		if (average >= 91.5 && average <= 94.49) return 'Very Good'
@@ -109,7 +120,7 @@
 		if (average >= 70.5 && average <= 75.99) return 'Satisfactory'
 		if (average >= 65.0 && average <= 70.49) return 'Fair'
 		if (average >= 59.5 && average <= 64.99) return 'Fair'
-		return 'Failing' // Failing grade
+		return 'Failing'
 	}
 
 	function clearAll() {
@@ -193,7 +204,6 @@
 			</div>
 		</div>
 
-		<!--Calculate and Clear Buttons-->
 		<div class="mt-6 flex items-center justify-center gap-2">
 			<button
 				@click="calculateAverage"
@@ -212,7 +222,57 @@
 		</div>
 	</form>
 
-	<!-- GWA Result Section -->
+	<!-- Beautiful Validation Modal (Single Subject) -->
+	<div
+		v-if="showValidationModalSingle"
+		class="fixed inset-0 z-50 flex items-center justify-center p-4"
+		aria-labelledby="modal-title"
+		role="dialog"
+		aria-modal="true"
+	>
+		<!-- Backdrop -->
+		<div
+			class="absolute inset-0 bg-black/50 backdrop-blur-sm"
+			@click="showValidationModalSingle = false"
+		></div>
+
+		<!-- Modal Panel -->
+		<div
+			class="bg-modal border-modal-accent relative w-full max-w-md overflow-hidden rounded-2xl border-2 shadow-2xl transition-all"
+		>
+			<!-- Accent top border -->
+			<div class="bg-warning h-1"></div>
+
+			<div class="p-6">
+				<div class="flex items-start gap-4">
+					<div class="bg-warning/20 flex h-12 w-12 items-center justify-center rounded-full">
+						<Icon
+							name="heroicons:exclamation-triangle"
+							class="text-warning h-7 w-7"
+						/>
+					</div>
+
+					<div class="flex-1">
+						<h3 class="text-modal-foreground mb-3 text-2xl font-bold">Missing Grades</h3>
+						<p class="text-modal-foreground/80 text-base leading-relaxed">
+							{{ validationMessagesSingle[0] }}
+						</p>
+					</div>
+				</div>
+
+				<div class="mt-8 flex justify-end gap-3">
+					<button
+						@click="showValidationModalSingle = false"
+						class="bg-primary hover:bg-primary/90 rounded-xl px-6 py-3 font-semibold text-black/90 transition-all hover:scale-105 active:scale-100"
+					>
+						OK
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Result Section -->
 	<AppContainer
 		v-if="showResults"
 		class="my-4"
