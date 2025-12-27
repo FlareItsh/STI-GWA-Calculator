@@ -151,7 +151,7 @@
 					max="100"
 					id="prelims"
 					placeholder="0-100"
-					class="border-border focus:border-primary focus:ring-primary focus:ring-opacity-50 rounded-md border p-2 shadow-sm"
+					class="border-border bg-background text-foreground placeholder-foreground-subtle w-full rounded-sm border p-2 shadow-sm"
 				/>
 			</div>
 			<div class="flex flex-col">
@@ -167,7 +167,7 @@
 					max="100"
 					id="midterms"
 					placeholder="0-100"
-					class="border-border focus:border-primary focus:ring-primary focus:ring-opacity-50 rounded-md border p-2 shadow-sm"
+					class="border-border bg-background text-foreground placeholder-foreground-subtle w-full rounded-sm border p-2 shadow-sm"
 				/>
 			</div>
 			<div class="flex flex-col">
@@ -183,7 +183,7 @@
 					max="100"
 					id="pre-finals"
 					placeholder="0-100"
-					class="border-border focus:border-primary focus:ring-primary focus:ring-opacity-50 rounded-md border p-2 shadow-sm"
+					class="border-border bg-background text-foreground placeholder-foreground-subtle w-full rounded-sm border p-2 shadow-sm"
 				/>
 			</div>
 			<div class="flex flex-col">
@@ -199,7 +199,7 @@
 					max="100"
 					id="finals"
 					placeholder="0-100"
-					class="border-border focus:border-primary focus:ring-primary focus:ring-opacity-50 rounded-md border p-2 shadow-sm"
+					class="border-border bg-background text-foreground placeholder-foreground-subtle w-full rounded-sm border p-2 shadow-sm"
 				/>
 			</div>
 		</div>
